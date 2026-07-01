@@ -2,10 +2,6 @@
 
 from __future__ import absolute_import
 
-import os
-import sys
-import json
-
 from todo.commands.base import Command
 from todo.utils.compatibility import safe_print
 from todo.utils.styles import Fore, Back, Style
@@ -26,8 +22,10 @@ class ListCommand(Command):
             )
         )
 
-    def print_todos(self, todos=[]):
+    def print_todos(self, todos=None):
         """Print all the todos"""
+        if todos is None:
+            todos = []
         checked = lambda t: t['done']
         for todo in sorted(todos, key=checked):
             is_done = todo['done']
@@ -47,8 +45,10 @@ class ListCommand(Command):
             )
 
 
-    def print_list(self, todos=[]):
+    def print_list(self, todos=None):
         """Prints the entire todo list with information"""
+        if todos is None:
+            todos = []
         if not todos:
             safe_print(
                 '{green}Congrats! 🙂{reset}'
@@ -76,30 +76,12 @@ class ListCommand(Command):
 
 
     def run(self):
-        try:
-            with open(self.PROJECT_FILE, 'r') as project_file:
-                data = json.load(project_file)
-        except FileNotFoundError:
+        data = self.load_project()
+        if data is None:
             self.ask_create_project()
             return
-        except:
-            print(
-                '{fail}An error has occured while listing the todos.{reset}'
-                .format(
-                    fail=Fore.FAIL,
-                    reset=Style.RESET_ALL,
-                )
-            )
-            sys.exit(1)
 
-        try: name = data['name']
-        except: name = self.UNTITLED_NAME
-
-        try: todos = data['todos']
-        except: todos = []
+        name, todos = self.get_project_data(data)
 
         self.print_project_name(name)
         self.print_list(todos)
-
-
-List = ListCommand()
