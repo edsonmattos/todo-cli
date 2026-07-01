@@ -1,12 +1,6 @@
 from __future__ import absolute_import
 
-import os
-import sys
-import json
-
 from todo.commands.toggle import ToggleCommand
-from todo.utils.menu import show_options
-from todo.utils.styles import Fore, Style
 
 
 class RemoveCommand(ToggleCommand):
@@ -27,6 +21,3 @@ class RemoveCommand(ToggleCommand):
         todos_removed = todos.copy()
         todos_removed.remove(item)
         return todos_removed
-
-
-Remove = RemoveCommand()
