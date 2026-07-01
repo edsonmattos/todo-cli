@@ -1,8 +1,6 @@
 from __future__ import absolute_import
 
-import os
 import sys
-import json
 
 from todo.commands.base import Command
 from todo.utils.menu import show_options
@@ -95,23 +93,11 @@ class ToggleCommand(Command):
 
 
     def run(self):
-        try:
-            with open(self.PROJECT_FILE, 'r') as project_file:
-                data = json.load(project_file)
-        except FileNotFoundError:
+        data = self.load_project()
+        if data is None:
             self.project_not_found()
-        except KeyError:
-            print(
-                '{fail}An error has occured while toggling the todos.{reset}'
-                .format(
-                    fail=Fore.FAIL,
-                    reset=Style.RESET_ALL,
-                )
-            )
-            sys.exit(1)
 
-        try: name = data['name']
-        except: name = self.UNTITLED_NAME
+        name, _ = self.get_project_data(data)
 
         try:
             if self.get_command_attributes():
@@ -134,6 +120,3 @@ class ToggleCommand(Command):
         }
 
         self.update_project(new_data)
-
-
-Toggle = ToggleCommand()
