@@ -1,11 +1,6 @@
 from __future__ import absolute_import
 
-import os
-import sys
-import json
-
 from todo.commands.toggle import ToggleCommand
-from todo.utils.styles import Fore, Style
 
 
 class CheckCommand(ToggleCommand):
@@ -14,6 +9,3 @@ class CheckCommand(ToggleCommand):
         item_toggled = item.copy()
         item_toggled['done'] = True
         return item_toggled
-
-
-Check = CheckCommand()
