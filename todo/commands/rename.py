@@ -1,8 +1,6 @@
 from __future__ import absolute_import
 
-import os
 import sys
-import json
 
 from todo.commands.base import Command
 from todo.utils.styles import Fore, Style
@@ -29,22 +27,8 @@ class RenameCommand(Command):
 
 
     def run(self):
-        try:
-            with open(self.PROJECT_FILE, 'r') as project_file:
-                data = json.load(project_file)
-        except FileNotFoundError:
+        data = self.load_project()
+        if data is None:
             self.project_not_found()
-        except:
-            print(
-                '{fail}An error has occured while renaming the todos.{reset}'
-                .format(
-                    fail=Fore.FAIL,
-                    reset=Style.RESET_ALL,
-                )
-            )
-            sys.exit(1)
 
         self.update_project(self.rename_project(data))
-
-
-Rename = RenameCommand()
