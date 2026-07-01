@@ -86,6 +86,3 @@ class InitCommand(Command):
                 reset=Style.RESET_ALL,
             )
         )
-
-
-Init = InitCommand()
