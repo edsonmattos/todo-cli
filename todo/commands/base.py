@@ -28,6 +28,31 @@ class Command:
         return name if name else self.UNTITLED_NAME
 
 
+    def load_project(self):
+        """Loads and returns the project data, or None if no project file exists"""
+        try:
+            with open(self.PROJECT_FILE, 'r') as project_file:
+                return json.load(project_file)
+        except FileNotFoundError:
+            return None
+        except (ValueError, OSError):
+            print(
+                '{fail}An error has occured while accessing the project.{reset}'
+                .format(
+                    fail=Fore.FAIL,
+                    reset=Style.RESET_ALL,
+                )
+            )
+            sys.exit(1)
+
+
+    def get_project_data(self, data):
+        """Returns a (name, todos) tuple from the project data, applying safe defaults"""
+        name = data.get('name', self.UNTITLED_NAME)
+        todos = data.get('todos', [])
+        return name, todos
+
+
     def get_command_name(self):
         """Returns the typed command"""
         try:
@@ -104,8 +129,8 @@ class Command:
         if answer.startswith('n'):
             sys.exit()
 
-        from todo.commands.init import Init
-        Init.run()
+        from todo.commands.init import InitCommand
+        InitCommand().run()
 
 
     def update_project(self, new_data):
