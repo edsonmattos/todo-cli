@@ -13,7 +13,10 @@ EXIT_KEYS = [113, 27, 127, 10]
 SPACE_KEY = 32
 
 
-def show_options(title=None, subtitle=None, items=[], callback=None):
+def show_options(title=None, subtitle=None, items=None, callback=None):
+    if items is None:
+        items = []
+
     try:
         screen = curses.initscr()
     except NameError:
