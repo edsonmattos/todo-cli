@@ -47,7 +47,7 @@ def main(args=None):
         sys.stderr.write('{}\n'.format(err))
         sys.exit(1)
 
-    return commands_dict[cmd_name]()
+    return commands_dict[cmd_name]().run()
 
 
 if __name__ == '__main__':
