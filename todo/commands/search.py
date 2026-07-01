@@ -2,10 +2,6 @@
 
 from __future__ import absolute_import
 
-import os
-import sys
-import json
-
 from todo.commands.list import ListCommand
 from todo.utils.styles import Fore, Back, Style
 
@@ -19,8 +15,10 @@ class SearchCommand(ListCommand):
         return [ todo for todo in todos if search_lower in todo['title'].lower() ]
 
 
-    def print_results(self, todos=[]):
+    def print_results(self, todos=None):
         """Prints the result of the query"""
+        if todos is None:
+            todos = []
         if not todos:
             print(
                 '{info}No item found for "{query}"{reset}'
@@ -46,27 +44,12 @@ class SearchCommand(ListCommand):
 
 
     def run(self):
-        try:
-            with open(self.PROJECT_FILE, 'r') as project_file:
-                data = json.load(project_file)
-        except FileNotFoundError:
+        data = self.load_project()
+        if data is None:
             self.project_not_found()
-        except:
-            print(
-                '{fail}An error has occured while searching the todos.{reset}'
-                .format(
-                    fail=Fore.FAIL,
-                    reset=Style.RESET_ALL,
-                )
-            )
-            sys.exit(1)
 
-        try: todos = data['todos']
-        except: todos = []
+        _, todos = self.get_project_data(data)
 
         todos_found = self.get_matches(self.get_command_attributes(), todos)
 
         self.print_results(todos_found)
-
-
-Search = SearchCommand()
